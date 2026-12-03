@@ -29,6 +29,9 @@ export type Env = {
   /** Web Push keys: the public half is given to browsers, the private half signs each push. */
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
+  /** Deputy, for giving maintenance jobs to whoever is on shift: base URL and a read-only permanent token. */
+  DEPUTY_BASE_URL?: string;
+  DEPUTY_TOKEN?: string;
   /** Slack app: sends task messages, and checks requests really come from Slack. Secrets (see slack.ts). */
   SLACK_BOT_TOKEN?: string;
   SLACK_SIGNING_SECRET?: string;

@@ -1,4 +1,4 @@
-import { AlertCircle, Bell, ChevronRight, Mic, Paperclip, Plus, Share, Trash2, X } from "lucide-react";
+import { AlertCircle, Bell, ChevronRight, Mic, Paperclip, Plus, Share, Trash2, Wrench, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -340,6 +340,10 @@ export function TaskSheet({ id, onClose }: { id: string; onClose: () => void }) 
           {task.meeting_id && (<>
             <div className="k">From</div>
             <div className="v"><Link to={`/meetings/${task.meeting_id}`} className="chip blue" onClick={onClose}><Mic />{task.meeting_title || "Meeting"}</Link></div>
+          </>)}
+          {task.asset_id && (<>
+            <div className="k">Asset</div>
+            <div className="v"><Link to={`/maintenance/${task.asset_id}`} className="chip blue" onClick={onClose}><Wrench />{task.asset_name || "Asset"}</Link></div>
           </>)}
         </div>
         <textarea className="field" placeholder="Notes" value={notes ?? task.notes} onChange={(e) => setNotes(e.target.value)} rows={3} />

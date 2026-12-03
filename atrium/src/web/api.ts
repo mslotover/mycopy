@@ -33,6 +33,7 @@ export type Task = {
   needs_owner: boolean; sort: number; completed_at: number | null; source_url: string | null; created_at: number; updated_at: number;
   /** Everyone who owns the task, and those who have ticked their part off. */
   assignee_ids?: string[]; done_ids?: string[];
+  asset_id?: string | null; schedule_id?: string | null; asset_name?: string | null;
 };
 
 export type MeetingStatus = "recording" | "processing" | "review" | "sent" | "failed";

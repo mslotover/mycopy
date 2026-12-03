@@ -2,12 +2,14 @@ import { Hono } from "hono";
 import { canSeeTask, memberSpaceIds } from "./access";
 import { all, bad, first, forbidden, indexDoc, notFound, now, run, uid, unindexDoc, type Env, type HonoEnv, type User } from "./env";
 import { notify } from "./mail";
+import { onTaskDeleted, onTaskDone } from "./assets";
 
 export type TaskRow = {
   id: string; title: string; notes: string; status: "todo" | "doing" | "done";
   assignee_id: string | null; creator_id: string; space_id: string | null; project: string;
   due: string | null; meeting_id: string | null; needs_owner: number; sort: number;
   completed_at: number | null; source_url: string | null; created_at: number; updated_at: number;
+  asset_id?: string | null; schedule_id?: string | null;
 };
 
 /** assignee_ids: everyone who owns the task. done_ids: the owners who have ticked their part off. */
@@ -92,7 +94,7 @@ tasks.get("/", async (c) => {
   const user = c.var.user;
   const scope = c.req.query("scope") ?? "mine";
   const spaces = await memberSpaceIds(c.env, user);
-  const sel = `SELECT t.*, m.title AS meeting_title FROM tasks t LEFT JOIN meetings m ON m.id = t.meeting_id`;
+  const sel = `SELECT t.*, m.title AS meeting_title, a.name AS asset_name FROM tasks t LEFT JOIN meetings m ON m.id = t.meeting_id LEFT JOIN assets a ON a.id = t.asset_id`;
   let rows: (TaskRow & Owned & { meeting_title: string | null })[];
   if (scope === "mine") {
     rows = await all(c.env.DB, `${sel} WHERE t.assignee_id = ?1 OR t.id IN (SELECT task_id FROM task_assignees WHERE user_id = ?1)`, user.id);
@@ -187,6 +189,8 @@ tasks.patch("/:id", async (c) => {
       title: `${user.name} assigned you a task`, body: fresh!.title, url: `/tasks?open=${fresh!.id}`, email: true,
     });
   }
+  // A maintenance job: log it on the asset and line up the next one.
+  if (fresh!.status === "done" && task!.status !== "done") await onTaskDone(c.env, c.var.origin, fresh!, user);
   // Let the person who handed the task out know it's finished (once everyone has done their part).
   if (fresh!.status === "done" && task!.status !== "done" && task!.creator_id !== user.id) {
     await notify(c.env, c.var.origin, {
@@ -208,6 +212,7 @@ tasks.delete("/:id", async (c) => {
   await run(c.env.DB, "DELETE FROM tasks WHERE id = ?", task.id);
   await run(c.env.DB, "DELETE FROM comments WHERE target_kind = 'task' AND target_id = ?", task.id);
   await unindexDoc(c.env.DB, "task", task.id);
+  if (task.schedule_id) await onTaskDeleted(c.env, task.id, user);
   return c.json({ ok: true });
 });
 

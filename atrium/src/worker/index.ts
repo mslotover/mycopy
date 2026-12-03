@@ -9,6 +9,7 @@ import { pages } from "./pages";
 import { prep, sendMeetingPreps } from "./prep";
 import { privacyPage } from "./privacy";
 import { push, remindDueToday } from "./push";
+import { assets, generateDue } from "./assets";
 import { slack } from "./slack";
 import { STATIC } from "./static.gen";
 import { tasks } from "./tasks";
@@ -50,6 +51,7 @@ app.route("/api/inbound", inbound);
 app.route("/api/me/keys", keys);
 app.route("/api/pages", pages);
 app.route("/api/tasks", tasks);
+app.route("/api/assets", assets);
 app.route("/api/meetings", meetings);
 app.route("/api/ai", ai);
 app.route("/api/push", push);
@@ -97,7 +99,8 @@ export default {
     const at = (h: number, m: number) => t.getUTCHours() === h && t.getUTCMinutes() === m;
     const jobs: Promise<unknown>[] = [embedDirty(env)];
     if (at(7, 35)) jobs.push(sendMorningBriefs(env));
-    if (at(8, 0)) jobs.push(remindDueToday(env));
+    // Maintenance jobs are created first, so the ones due today are in the reminder.
+    if (at(8, 0)) jobs.push(generateDue(env).then(() => remindDueToday(env)));
     if (at(9, 0) && t.getUTCDay() === 1) jobs.push(weeklyUsageReport(env));
     jobs.push(sendMeetingPreps(env));
     jobs.push(runFlags(env));

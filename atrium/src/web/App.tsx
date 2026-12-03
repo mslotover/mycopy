@@ -1,11 +1,12 @@
 import {
   Brain as BrainIcon, CalendarDays, CheckCircle2, ChevronRight, Copy, Database, FilePlus, FolderInput, Home as HomeIcon, Inbox as InboxIcon, LayoutTemplate, LogOut,
-  Menu, MessageSquarePlus, Mic, MoreHorizontal, Plus, Search, Settings as SettingsIcon, Sparkles, Trash2,
+  Menu, MessageSquarePlus, Mic, MoreHorizontal, Plus, Search, Settings as SettingsIcon, Sparkles, Trash2, Wrench,
 } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api, invalidate, useBoot, useTree, type TreeNode } from "./api";
 import { AskPanel, type AskContext } from "./Ask";
+import { AssetView, MaintenanceView } from "./Assets";
 import { Brain } from "./Brain";
 import { Home, Inbox, SpaceView, Trash } from "./Home";
 import { MeetingView, MeetingsView, NewMeetingSheet, RecordingBar, RecordingProvider } from "./Meetings";
@@ -212,6 +213,7 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
         {app.me.role !== "guest" && nav("/meetings", <Mic />, "Meetings")}
         {app.me.role !== "guest" && nav("/calendar", <CalendarDays />, "Calendar")}
         {app.me.role !== "guest" && nav("/brain", <BrainIcon />, "Brain")}
+        {app.me.role !== "guest" && nav("/maintenance", <Wrench />, "Maintenance")}
         <button className="nav-item" onClick={() => { shell.openAsk(); onNavigate(); }}><Sparkles />Ask AI</button>
 
         {app.spaces.length > 0 && <div className="side-label">Spaces</div>}
@@ -440,6 +442,8 @@ function Authed() {
               <Route path="/meetings" element={<MeetingsView />} />
               <Route path="/meetings/:id" element={<MeetingView key={loc.pathname} />} />
               <Route path="/brain" element={<Brain />} />
+              <Route path="/maintenance" element={<MaintenanceView />} />
+              <Route path="/maintenance/:id" element={<AssetView key={loc.pathname} />} />
               <Route path="/calendar" element={<CalendarView />} />
               <Route path="/prep/:id" element={<PrepView key={loc.pathname} />} />
               <Route path="/space/:id" element={<SpaceView key={loc.pathname} />} />
