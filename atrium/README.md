@@ -1,5 +1,9 @@
 # Atrium
 
+> **Moved.** Atrium now lives in the private repository **github.com/mslotover/atrium**
+> (branch `main`). This copy is retired and no longer updated. Deploying from here would
+> replace the live app with an old version, so `npm run deploy` here refuses.
+
 A private team workspace: pages and databases organised by business, a personal area for
 each person, tasks, and meetings that are recorded, transcribed, summarised and turned into
 tasks. It runs on Cloudflare (Workers, D1, R2, Workers AI) and uses Claude for summaries

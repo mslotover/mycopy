@@ -10,8 +10,8 @@
     "db:local": "wrangler d1 migrations apply atrium --local -c wrangler.dev.jsonc",
     "db:remote": "wrangler d1 migrations apply atrium --remote",
     "seed:local": "node scripts/seed-demo.mjs | wrangler d1 execute atrium --local --file=/dev/stdin",
-    "deploy": "npm run build && wrangler deploy",
-    "deploy:embedded": "vite build && node scripts/embed-assets.mjs && wrangler deploy -c wrangler.embedded.gen.jsonc"
+    "deploy": "node scripts/check-deploy.mjs && npm run build && wrangler deploy",
+    "deploy:embedded": "node scripts/check-deploy.mjs && vite build && node scripts/embed-assets.mjs && wrangler deploy -c wrangler.embedded.gen.jsonc"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
